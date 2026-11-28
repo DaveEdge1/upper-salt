@@ -270,7 +270,12 @@ main.wrap { padding-top: 28px; padding-bottom: 40px; }
 /* Inside the Android/iOS app (js/native.js adds .native): clear the notch/status bar, offline banner */
 .native .hero { padding-top: max(16px, env(safe-area-inset-top)); }
 .native body { padding-bottom: env(safe-area-inset-bottom); }
-.offline-banner { position: sticky; top: 0; z-index: 1000; background: #7a420e; color: #fff; font-size: 0.85rem; padding: 6px 16px; text-align: center; }
+/* Android 15+ draws the app edge to edge: keep scrolled content from showing through the status bar
+   and the gesture/navigation bar by painting solid bands behind them */
+.native body::before, .native body::after { content: ""; position: fixed; left: 0; right: 0; z-index: 1001; pointer-events: none; }
+.native body::before { top: 0; height: env(safe-area-inset-top, 0); background: var(--hero); }
+.native body::after { bottom: 0; height: env(safe-area-inset-bottom, 0); background: var(--surface); }
+.offline-banner { position: sticky; top: env(safe-area-inset-top, 0); z-index: 1000; background: #7a420e; color: #fff; font-size: 0.85rem; padding: 6px 16px; text-align: center; }
 .sub-block .lede { margin: 0 0 12px; }
 
 /* Weather tab */
@@ -356,3 +361,26 @@ main.wrap { padding-top: 28px; padding-bottom: 40px; }
 .snow-key .ln.contour { width: 18px; height: 0; border-top: 2px solid #000; display: inline-block; }
 :root[data-theme="dark"] .snow-key .ln.contour { border-top-color: var(--ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .snow-key .ln.contour { border-top-color: var(--ink); } }
+
+/* Permit alerts tab (app only, js/alerts.js) */
+.al-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 32px; }
+.al-who { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+.al-push { margin: 0 0 8px; }
+.al-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.al-form { display: grid; gap: 12px; max-width: 520px; }
+.al-form h4 { margin: 0; }
+.al-form label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--ink-2); }
+.al-form input { font: inherit; color: var(--ink); background: var(--surface-2, var(--surface)); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; }
+.al-form input:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.al-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.al-btn { display: inline-block; font: 600 1rem var(--sans); color: #fff; background: var(--wet); border: 0; border-radius: 8px; padding: 12px 18px; min-height: 44px; cursor: pointer; text-decoration: none; text-align: center; }
+.al-btn:disabled { opacity: 0.6; cursor: default; }
+.al-link { font: inherit; color: var(--link); background: none; border: 0; padding: 8px 4px; min-height: 40px; cursor: pointer; }
+.al-danger { color: var(--dry); }
+.al-err { color: var(--dry); margin: 0; }
+.al-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.al-item.al-off { opacity: 0.65; }
+.al-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.al-open li { padding: 8px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 2px; }
+.al-book { margin-top: 8px; }
+@media (max-width: 420px) { .al-row { grid-template-columns: 1fr; } }
