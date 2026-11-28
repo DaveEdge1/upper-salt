@@ -23,6 +23,7 @@
       <button role="tab" id="tab-current" aria-controls="panel-current" aria-selected="false" tabindex="-1">Current flows</button>
       <button role="tab" id="tab-seasonal" aria-controls="panel-seasonal" aria-selected="true">Seasonal flows</button>
       <button role="tab" id="tab-permitting" aria-controls="panel-permitting" aria-selected="false" tabindex="-1">Permitting</button>
+      <button role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="false" tabindex="-1" hidden>Permit alerts</button>
       <button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Basin map</button>
       <button role="tab" id="tab-outlook" aria-controls="panel-outlook" aria-selected="false" tabindex="-1">Flow outlook</button>
       <button role="tab" id="tab-weather" aria-controls="panel-weather" aria-selected="false" tabindex="-1">Weather</button>
@@ -102,6 +103,15 @@
         <div><h3>Still to confirm</h3><ul class="plain" id="permit-open"></ul></div>
       </div>
       <p class="note" id="permit-verified"></p>
+    </section>
+
+    <!-- 2b. Permit alerts (app only: js/alerts.js fills it; the tab stays hidden on the website) -->
+    <section role="tabpanel" id="panel-alerts" aria-labelledby="tab-alerts" hidden>
+      <div class="panel-head">
+        <h2>Tell me when a permit opens</h2>
+        <p class="lede">Pick the launch dates you could make. We check Recreation.gov every 15 minutes and send this phone a notification when a permit opens on one of them, from a cancellation or a newly released date.</p>
+      </div>
+      <div id="alerts-root"></div>
     </section>
 
     <!-- 3. Basin map -->
@@ -251,6 +261,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="js/native.js"></script>
+  <script src="js/alerts.js"></script>
   <script src="js/river.js"></script>
 </body>
 </html>

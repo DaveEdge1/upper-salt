@@ -71,14 +71,28 @@
       : `<span class="key"><span class="sw" style="background:${i.color};opacity:${i.opacity ?? 1}"></span>${i.label}</span>`).join("");
   }
 
+  // Inside the app the site is bundled with the data it was built with. Fetch the live copy from the
+  // website (rebuilt every 6 hours) first and fall back to the bundled one when there is no signal.
+  const LIVE = window.RTPNative ? "https://daveedge1.github.io/upper-salt/" : null;
+  async function fetchJSON(url, ms) {
+    const ctl = new AbortController();
+    const t = ms && setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(url, { cache: "no-cache", signal: ctl.signal });
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
   async function getJSON(path) {
-    const r = await fetch(path, { cache: "no-cache" });
-    if (!r.ok) throw new Error(`${path}: ${r.status}`);
-    return r.json();
+    if (LIVE) {
+      try { return await fetchJSON(LIVE + path, 8000); } catch (e) { /* offline: bundled copy */ }
+    }
+    return fetchJSON(path);
   }
 
   // ---------- tabs ----------
-  const TABS = ["current", "seasonal", "permitting", "map", "outlook", "weather"];
+  // "alerts" (permit alerts) exists only inside the app, where push notifications can reach the phone
+  const TABS = ["current", "seasonal", "permitting", ...(window.RTPAlerts ? ["alerts"] : []), "map", "outlook", "weather"];
   const onShow = {};
   function selectTab(name, focus) {
     TABS.forEach(t => {
@@ -164,6 +178,10 @@
     if (flows) headerNow(flows, outlook);
     if (flows) seasonal(river, content, flows, outlook);
     if (content) permitting(content);
+    if (window.RTPAlerts && river.permit?.recgov_permit_id) {
+      $("tab-alerts").hidden = false;
+      onShow.alerts = once(() => RTPAlerts.mount($("alerts-root"), river));
+    }
     if (map) onShow.map = once(() => drawMap(river, map, flows, outlook, basemap));
     onSub.season = once(() => { extended(ext, outlook, flows); snow(outlook, sn, basemap); });
     if (outlook) onShow.current = once(() => week(outlook));

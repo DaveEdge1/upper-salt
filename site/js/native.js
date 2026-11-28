@@ -43,10 +43,16 @@
       Push.register();
     });
   }
-  // a tapped alert opens the river it is about (payload data.river = slug)
-  P.PushNotifications?.addListener("pushNotificationActionPerformed", a => {
-    const slug = a.notification?.data?.river;
-    if (slug) location.href = `river.html?r=${encodeURIComponent(slug)}#current`;
+  // a tapped permit alert opens that river's Permit alerts tab. The server sends the Recreation.gov
+  // permit id (data.facility_id); rivers.json maps it to the river page. data.river (a slug) also works.
+  P.PushNotifications?.addListener("pushNotificationActionPerformed", async a => {
+    const d = a.notification?.data || {};
+    let slug = d.river;
+    if (!slug && d.facility_id) {
+      const reg = await fetch("rivers.json").then(r => r.json()).catch(() => null);
+      slug = reg?.rivers.find(r => String(r.permit?.recgov_permit_id) === String(d.facility_id))?.slug;
+    }
+    if (slug) location.href = `river.html?r=${encodeURIComponent(slug)}#${d.type === "permit_alert" ? "alerts" : "current"}`;
   });
 
   // current position, for "where am I on the river" on the map

@@ -1,0 +1,6 @@
+node_modules/
+# www/ is a generated copy of ../site (npm run web)
+www/
+# Firebase config (same rule as the Kotlin app): copy it in locally, never commit
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist
